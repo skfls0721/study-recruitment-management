@@ -256,11 +256,6 @@ function dateTime(value) {
   const parsed = new Date(`${String(value).replace(' ', 'T')}Z`);
   return Number.isNaN(parsed.valueOf()) ? String(value) : new Intl.DateTimeFormat('ko-KR', { dateStyle: 'medium', timeStyle: 'short' }).format(parsed);
 }
-function defaultDeadline() {
-  const deadline = new Date(`${today()}T00:00:00.000Z`);
-  deadline.setUTCDate(deadline.getUTCDate() + 28);
-  return deadline.toISOString().slice(0, 10);
-}
 function updateTitleCount() {
   $('#titleCount').textContent = `${Array.from($('#studyTitle').value).length}/100자`;
 }
@@ -301,9 +296,9 @@ async function loadStudyForm(id = null) {
   form.dataset.mode = id ? 'edit' : 'new';
   $('#studyFormHeading').textContent = id ? '모집글 수정' : '모집글 작성';
   $('#saveStudyButton').textContent = id ? '수정 저장' : '모집글 등록';
-  $('#studyCapacity').value = id ? '' : '3';
+  $('#studyCapacity').value = '';
   $('#studyDeadline').min = today();
-  $('#studyDeadline').value = defaultDeadline();
+  $('#studyDeadline').value = '';
   if (!id) { updateTitleCount(); return; }
   try {
     const study = await api(`/studies/${id}`);
