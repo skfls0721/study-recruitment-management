@@ -7,7 +7,7 @@ export function createAuth(db,secret) {
   return {
     signup(input) {
       const username=String(input?.username||'').trim(),displayName=String(input?.displayName||'').trim(),password=String(input?.password||'');
-      if(!/^[a-zA-Z0-9_]{3,30}$/.test(username))throw bad('아이디는 영문, 숫자, 밑줄(_)을 사용해 3~30자로 입력해 주세요.');
+      if(!/^[a-zA-Z0-9_]{3,30}$/.test(username))throw bad('아이디는 3~30자로 입력해 주세요. 영문, 숫자, 밑줄(_)만 사용할 수 있습니다.');
       if(!displayName)throw bad('이름을 입력해 주세요.');
       if(characterCount(displayName)>40||utf8Bytes(displayName)>120)throw bad('이름은 40자 이내로 입력해 주세요.');
       const passwordError=passwordPolicyError(username,password);

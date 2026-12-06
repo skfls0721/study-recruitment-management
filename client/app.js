@@ -227,7 +227,7 @@ $('#signupForm').addEventListener('submit', async event => {
   formErrors(form);
   const data = Object.fromEntries(new FormData(form));
   const errors = {};
-  if (!/^[a-zA-Z0-9_]{3,30}$/.test(data.username || '')) errors.signup = '아이디는 영문, 숫자, 밑줄(_)을 사용해 3~30자로 입력해 주세요.';
+  if (!/^[a-zA-Z0-9_]{3,30}$/.test(data.username || '')) errors.signup = '아이디는 3~30자로 입력해 주세요. 영문, 숫자, 밑줄(_)만 사용할 수 있습니다.';
   else if (!data.displayName?.trim()) errors.signup = '이름을 입력해 주세요.';
   else if (Array.from(data.password || '').length < 8) errors.signup = '비밀번호를 8자 이상 입력해 주세요.';
   else if (utf8Bytes(data.password || '') > 72) errors.signup = '비밀번호를 더 짧게 입력해 주세요.';
