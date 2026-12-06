@@ -4,7 +4,7 @@ import { createStudyRepository } from './repositories/study-repository.js';
 import { createStudyService } from './services/study-service.js';
 import { createAuth } from './auth.js';
 import { AppError, bad, forbidden, missing } from './errors.js';
-const id=(v)=>{if(!/^[1-9]\d*$/.test(String(v))||!Number.isSafeInteger(Number(v)))throw bad('식별자 형식이 올바르지 않습니다.');return Number(v);};
+const id=(v)=>{if(!/^[1-9]\d*$/.test(String(v))||!Number.isSafeInteger(Number(v)))throw bad('요청 주소를 확인해 주세요.');return Number(v);};
 export function createApp({db,secret=process.env.JWT_SECRET||'local-only-secret-change-before-deploy'}) {
   const app=express(),repo=createStudyRepository(db),service=createStudyService(repo),auth=createAuth(db,secret);
   app.disable('x-powered-by');app.use(express.json({limit:'16kb'}));app.use((_q,r,n)=>{r.set('Cache-Control','no-store');n();});
@@ -33,8 +33,8 @@ export function createApp({db,secret=process.env.JWT_SECRET||'local-only-secret-
   app.patch('/api/tasks/:id/status',auth.middleware,(q,r)=>r.json(service.updateTask(q.user,id(q.params.id),q.body?.status)));
   app.delete('/api/tasks/:id',auth.middleware,(q,r)=>r.json(service.deleteTask(q.user,id(q.params.id))));
   app.get('/api/studies/:id/progress',auth.middleware,(q,r)=>{const studyId=id(q.params.id),s=repo.study(studyId);if(!s)throw missing('스터디');if(!repo.isMember(studyId,q.user.id)&&s.owner_id!==q.user.id)throw forbidden();r.json(service.progress(studyId));});
-  app.use('/api',(q,r)=>r.status(404).json({code:'NOT_FOUND',message:'API를 찾을 수 없습니다.'}));
+  app.use('/api',(q,r)=>r.status(404).json({code:'NOT_FOUND',message:'요청하신 기능을 찾을 수 없습니다.'}));
   app.use(express.static(fileURLToPath(new URL('../client',import.meta.url))));
-  app.use((err,q,r,n)=>{if(err.type==='entity.parse.failed')err=bad('JSON 형식이 올바르지 않습니다.');else if(err.type==='entity.too.large')err=new AppError(413,'PAYLOAD_TOO_LARGE','요청 데이터가 너무 큽니다.');const status=err instanceof AppError?err.status:500;if(status===500)console.error(err);r.status(status).json({code:status===500?'INTERNAL_ERROR':err.code,message:status===500?'서버에서 처리하지 못했습니다.':err.message});});
+  app.use((err,q,r,n)=>{if(err.type==='entity.parse.failed')err=bad('입력한 내용을 확인해 주세요.');else if(err.type==='entity.too.large')err=new AppError(413,'PAYLOAD_TOO_LARGE','입력한 내용이 너무 깁니다. 내용을 줄여 주세요.');const status=err instanceof AppError?err.status:500;if(status===500)console.error(err);r.status(status).json({code:status===500?'INTERNAL_ERROR':err.code,message:status===500?'일시적인 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.':err.message});});
   return app;
 }

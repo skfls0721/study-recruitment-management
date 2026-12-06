@@ -55,7 +55,7 @@ async function api(path, options = {}) {
       ...options.headers
     }
   });
-  const body = await response.json().catch(() => ({ message: '서버 응답을 읽지 못했습니다.' }));
+  const body = await response.json().catch(() => ({ message: '요청을 완료하지 못했습니다. 잠시 후 다시 시도해 주세요.' }));
   if (response.status === 401 && token && !path.startsWith('/auth/')) {
     token = null;
     me = null;
@@ -63,7 +63,7 @@ async function api(path, options = {}) {
     localStorage.removeItem('sb-user');
     refreshAuth();
     navigate('login', { replace: true });
-    notice('로그인이 만료되었습니다. 다시 로그인해 주세요.');
+    notice('로그인 정보가 만료되었습니다. 다시 로그인해 주세요.');
     throw new ApiError(response, body);
   }
   if (!response.ok) throw new ApiError(response, body);
@@ -143,11 +143,11 @@ async function renderRoute(route = parseRoute()) {
   if (route.invalid) {
     history.replaceState({ studyboard: true, route: { page: 'studies' } }, '', '#studies');
     route = { page: 'studies' };
-    notice('주소를 확인할 수 없어 모집글 목록을 열었습니다.');
+    notice('올바르지 않은 주소입니다. 모집글 목록으로 이동했습니다.');
   }
   if (['new', 'edit'].includes(route.page) && !me) {
     navigate('login', { replace: true });
-    notice('모집글을 쓰거나 수정하려면 로그인해 주세요.');
+    notice('모집글을 작성하거나 수정하려면 먼저 로그인해 주세요.');
     return;
   }
   showPage(route);
@@ -205,7 +205,7 @@ $('#loginForm').addEventListener('submit', async event => {
   formErrors(form);
   const password = String(new FormData(form).get('password') || '');
   if (utf8Bytes(password) > 72) {
-    formErrors(form, { login: '비밀번호는 UTF-8 기준 72바이트 이하로 입력해 주세요.' });
+    formErrors(form, { login: '비밀번호를 더 짧게 입력해 주세요.' });
     return;
   }
   await withBusy(event.submitter, async () => {
@@ -227,12 +227,12 @@ $('#signupForm').addEventListener('submit', async event => {
   formErrors(form);
   const data = Object.fromEntries(new FormData(form));
   const errors = {};
-  if (!/^[a-zA-Z0-9_]{3,30}$/.test(data.username || '')) errors.signup = '아이디는 영문·숫자·밑줄 3~30자여야 합니다.';
+  if (!/^[a-zA-Z0-9_]{3,30}$/.test(data.username || '')) errors.signup = '아이디는 영문, 숫자, 밑줄(_)을 사용해 3~30자로 입력해 주세요.';
   else if (!data.displayName?.trim()) errors.signup = '이름을 입력해 주세요.';
-  else if (Array.from(data.password || '').length < 8) errors.signup = '비밀번호는 8자 이상이어야 합니다.';
-  else if (utf8Bytes(data.password || '') > 72) errors.signup = '비밀번호는 UTF-8 기준 72바이트 이하여야 합니다.';
-  else if ((data.password || '').toLowerCase() === (data.username || '').toLowerCase()) errors.signup = '아이디와 같은 비밀번호는 사용할 수 없습니다.';
-  else if (commonPasswords.has((data.password || '').toLowerCase())) errors.signup = '자주 사용되는 비밀번호는 사용할 수 없습니다.';
+  else if (Array.from(data.password || '').length < 8) errors.signup = '비밀번호를 8자 이상 입력해 주세요.';
+  else if (utf8Bytes(data.password || '') > 72) errors.signup = '비밀번호를 더 짧게 입력해 주세요.';
+  else if ((data.password || '').toLowerCase() === (data.username || '').toLowerCase()) errors.signup = '아이디와 다른 비밀번호를 입력해 주세요.';
+  else if (commonPasswords.has((data.password || '').toLowerCase())) errors.signup = '쉽게 추측할 수 있는 비밀번호는 사용할 수 없습니다. 다른 비밀번호를 입력해 주세요.';
   if (Object.keys(errors).length) { formErrors(form, errors); return; }
   await withBusy(event.submitter, async () => {
     try {
@@ -324,11 +324,11 @@ $('#studyForm').addEventListener('submit', async event => {
   const errors = {};
   if (!data.title?.trim()) errors.title = '제목을 입력해 주세요.';
   else if (Array.from(data.title.trim()).length > 100) errors.title = '제목은 100자 이내로 입력해 주세요.';
-  else if (utf8Bytes(data.title.trim()) > 300) errors.title = '제목은 UTF-8 기준 300바이트 이하여야 합니다.';
+  else if (utf8Bytes(data.title.trim()) > 300) errors.title = '제목을 조금 더 짧게 입력해 주세요.';
   if ((data.description || '').length > 1000) errors.description = '소개는 1,000자 이내로 입력해 주세요.';
   const capacity = Number(data.capacity);
-  if (!Number.isSafeInteger(capacity) || capacity < 1 || capacity > 100) errors.capacity = '정원은 1~100명의 정수로 입력해 주세요.';
-  if (!data.deadline || data.deadline < today()) errors.deadline = '오늘 이후의 모집 마감일을 선택해 주세요.';
+  if (!Number.isSafeInteger(capacity) || capacity < 1 || capacity > 100) errors.capacity = '정원은 1명부터 100명까지 입력해 주세요.';
+  if (!data.deadline || data.deadline < today()) errors.deadline = '오늘 또는 그 이후 날짜를 선택해 주세요.';
   if (Object.keys(errors).length) { formErrors(form, errors); return; }
   const id = form.dataset.studyId;
   const edit = form.dataset.mode === 'edit';
