@@ -2,17 +2,18 @@
 
 ## 현재 배포
 
-2026-11-23 확인한 인스턴스는 `202323035`이며 Ubuntu 24.04, `micro` 사양입니다. 앱은 systemd의 `studyboard.service`로 실행하고 내부 포트 3000을 사용합니다. 서비스는 `enabled` 및 `active`이며 JCloud의 공개 포트 매핑은 `s.jedutools.io:40141` → 내부 3000입니다. 유동 IP 할당은 계정 정책에서 거절되어 사용하지 않습니다. 서버 Node.js는 24.x입니다.
+2026-12-07 확인한 인스턴스는 `202323035`이며 Ubuntu 24.04, `micro` 사양입니다. 앱은 systemd의 `studyboard.service`로 실행하고 내부 포트 3000을 사용합니다. 서비스는 `enabled` 및 `active`이며 JCloud의 공개 포트 매핑은 `s.jedutools.io:40141` → 내부 3000입니다. 유동 IP 할당은 계정 정책에서 거절되어 사용하지 않습니다. 서버 Node.js는 24.x입니다.
 
 - 공개 URL: <http://s.jedutools.io:40141>
 - 상태 확인: `curl http://127.0.0.1:3000/api/health` → `{"status":"ok"}`
-- 서비스: systemd `studyboard.service` enabled/active, 최신 배포 SHA `44dab50bff1e9044f6fdf6cf8e49d4ad5caca4da`
-- 코드 검증: 서버 `npm test` 39개 통과; 배포 후 `/api/health` → `{"status":"ok"}` 확인
+- 서비스: systemd `studyboard.service` enabled/active; 실행 코드 SHA `5a9337f90007a9608512fb8fed7eb9a918023dab`, 2026-12-07 문서 동기화 뒤 저장소 SHA `ea2060a0814d500722bd6a56b95b64c8c33a10a0`
+- 코드 검증: 2026-12-06 서버 `npm test` 39개 통과; 배포 후 `/api/health` → `{"status":"ok"}` 확인
 - 외부 API: 공개 주소에서 health와 세 모집글 조회; 자동 마감 데모 데이터와 소개 문구 확인
 - 비밀키: `.env`에서 `JWT_SECRET` 설정 여부 확인(값은 노출하지 않음); 서버 시작 시 미설정이면 종료
 - DB: `/home/ubuntu/study-recruitment-management/data/studyboard.sqlite`, 파일 존재 확인. 서비스 재시작 뒤 데모 데이터 유지 확인
 - 계정·시연글: `leaderA`, `leaderB`, `memberC`; 정원 1명에 대기 2건, 라이브 모집, 진행 중 작업 보드가 배포 DB에 존재
-- 사용자 수동 확인: 이전 공개 화면 표시·로그인은 11/20 확인; 이번 기능 변경 후 브라우저 로그인·화면 캡처는 미확인
+- 공개 페이지에서 최신 아이디 안내 문구 표시 확인; 역할별 브라우저 로그인·전체 흐름과 화면 캡처는 미확인
+- 2026-12-07 `npm run demo:prepare` 실행 후 모집글 3개(알고리즘 스터디 `ACTIVE`, 정원 초과·라이브 시연 `RECRUITING`), 지원 3건(알고리즘 `APPROVED` 1, 정원 초과 시연 `PENDING` 2), 작업 3건(todo·doing·done 각 1) 확인
 
 SSH 접속 키는 사용자 기기에만 보관합니다. 개인 키 내용은 저장소·문서·채팅에 기록하지 않습니다.
 
@@ -37,7 +38,8 @@ cp .env.example .env
 
 - [x] 인스턴스 생성 및 SSH 접속
 - [x] 앱 의존성 설치와 systemd 서비스 실행
-- [x] 2026-11-23 최신 코드 배포, 서버 자동 테스트 39개 통과, systemd 재시작
+- [x] 2026-12-06 실행 코드 배포, 서버 자동 테스트 39개 통과, systemd 재시작
+- [x] 2026-12-07 저장소 문서 동기화 및 비파괴 시연 데이터 복원
 - [x] 내부 health 확인 및 공개 페이지 HTTP 200
 - [x] 공개 주소 health와 API 목록·시연 설명 확인; 이번 변경 후 브라우저 로그인 흐름은 미확인
 - [ ] 브라우저 390px 폭에서 작업 보드의 모바일 배치·Console 오류 재확인
