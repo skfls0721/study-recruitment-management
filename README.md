@@ -32,7 +32,7 @@ npm start
 npm test
 ```
 
-Vitest와 Supertest가 메모리 SQLite를 사용하므로 로컬 DB 파일은 바뀌지 않습니다. 현재 39개 테스트가 인증, 권한, 중복 지원, 상태 전이, 정원, 자동 마감, 작업 상태, 트랜잭션 일관성을 검증합니다. 테스트 시나리오와 결과는 [`docs/verification.md`](docs/verification.md)에 정리했습니다.
+Vitest와 Supertest가 메모리 SQLite를 사용하므로 로컬 DB 파일은 바뀌지 않습니다. 현재 41개 테스트가 인증, 권한, 중복 지원, 상태 전이, 정원, 자동 마감, 작업 상태, 만료 토큰, 트랜잭션 일관성을 검증합니다. 테스트 시나리오와 결과는 [`docs/verification.md`](docs/verification.md)에 정리했습니다.
 
 ## 환경 변수
 

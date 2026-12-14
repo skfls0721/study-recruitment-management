@@ -6,8 +6,8 @@
 
 - 공개 URL: <http://s.jedutools.io:40141>
 - 상태 확인: `curl http://127.0.0.1:3000/api/health` → `{"status":"ok"}`
-- 서비스: systemd `studyboard.service` enabled/active; 실행 코드 SHA `5a9337f90007a9608512fb8fed7eb9a918023dab`, 2026-12-07 문서 동기화 뒤 저장소 SHA `ea2060a0814d500722bd6a56b95b64c8c33a10a0`
-- 코드 검증: 2026-12-06 서버 `npm test` 39개 통과; 배포 후 `/api/health` → `{"status":"ok"}` 확인
+- 서비스: systemd `studyboard.service` enabled/active; 테스트 코드 포함 실행 저장소 SHA `0fb44ba9aac6cf6cf5a412af7dd5037d35fd1bfd`
+- 코드 검증: 2026-12-14 서버 `npm ci && npm test` 41개 통과; 서비스 재시작 후 `/api/health` → `{"status":"ok"}` 확인
 - 외부 API: 공개 주소에서 health와 세 모집글 조회; 자동 마감 데모 데이터와 소개 문구 확인
 - 비밀키: `.env`에서 `JWT_SECRET` 설정 여부 확인(값은 노출하지 않음); 서버 시작 시 미설정이면 종료
 - DB: `/home/ubuntu/study-recruitment-management/data/studyboard.sqlite`, 파일 존재 확인. 서비스 재시작 뒤 데모 데이터 유지 확인
@@ -40,6 +40,7 @@ cp .env.example .env
 - [x] 앱 의존성 설치와 systemd 서비스 실행
 - [x] 2026-12-06 실행 코드 배포, 서버 자동 테스트 39개 통과, systemd 재시작
 - [x] 2026-12-07 저장소 문서 동기화 및 비파괴 시연 데이터 복원
+- [x] 2026-12-14 만료 토큰·탈퇴 롤백 테스트 추가, JCloud에서 41개 통과 및 health 확인
 - [x] 내부 health 확인 및 공개 페이지 HTTP 200
 - [x] 공개 주소 health와 API 목록·시연 설명 확인; 이번 변경 후 브라우저 로그인 흐름은 미확인
 - [ ] 브라우저 390px 폭에서 작업 보드의 모바일 배치·Console 오류 재확인
